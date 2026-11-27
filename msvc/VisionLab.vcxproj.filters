@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="app">
+      <UniqueIdentifier>{1b2f6e4a-1c1d-4f1e-9c3a-5a7b8c9d0e11}</UniqueIdentifier>
+      <Extensions>cpp;h</Extensions>
+    </Filter>
+    <Filter Include="processing">
+      <UniqueIdentifier>{2c3f7e5b-2d2e-4a2f-8d4b-6b8c9d0e1f22}</UniqueIdentifier>
+      <Extensions>cpp;h</Extensions>
+    </Filter>
+    <Filter Include="generated">
+      <UniqueIdentifier>{3d4a8f6c-3e3f-4b30-9e5c-7c9d0e1f2a33}</UniqueIdentifier>
+      <Extensions>cpp</Extensions>
+    </Filter>
+    <Filter Include="tests">
+      <UniqueIdentifier>{4e5b9a7d-4f40-4c41-af6d-8d0e1f2a3b44}</UniqueIdentifier>
+      <Extensions>cpp</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\main.cpp" />
+    <ClCompile Include="..\src\app\MainWindow.cpp"><Filter>app</Filter></ClCompile>
+    <ClCompile Include="..\src\app\ImageView.cpp"><Filter>app</Filter></ClCompile>
+    <ClCompile Include="..\src\app\ParamPanel.cpp"><Filter>app</Filter></ClCompile>
+    <ClCompile Include="..\src\app\OperationCatalog.cpp"><Filter>app</Filter></ClCompile>
+    <ClCompile Include="..\src\app\FrameUtils.cpp"><Filter>app</Filter></ClCompile>
+    <ClCompile Include="..\src\app\LiveWorker.cpp"><Filter>app</Filter></ClCompile>
+    <ClCompile Include="..\src\processing\Common.cpp"><Filter>processing</Filter></ClCompile>
+    <ClCompile Include="..\src\processing\Filters.cpp"><Filter>processing</Filter></ClCompile>
+    <ClCompile Include="..\src\processing\Histograms.cpp"><Filter>processing</Filter></ClCompile>
+    <ClCompile Include="..\src\processing\Threshold.cpp"><Filter>processing</Filter></ClCompile>
+    <ClCompile Include="..\src\processing\Morphology.cpp"><Filter>processing</Filter></ClCompile>
+    <ClCompile Include="..\src\processing\Segmentation.cpp"><Filter>processing</Filter></ClCompile>
+    <ClCompile Include="..\src\processing\Characterization.cpp"><Filter>processing</Filter></ClCompile>
+    <ClCompile Include="..\src\processing\Calibration.cpp"><Filter>processing</Filter></ClCompile>
+    <ClCompile Include="..\src\processing\Pipeline.cpp"><Filter>processing</Filter></ClCompile>
+    <ClCompile Include="..\src\processing\SelfTest.cpp"><Filter>processing</Filter></ClCompile>
+    <ClCompile Include="generated\moc_MainWindow.cpp"><Filter>generated</Filter></ClCompile>
+    <ClCompile Include="generated\moc_ImageView.cpp"><Filter>generated</Filter></ClCompile>
+    <ClCompile Include="generated\moc_ParamPanel.cpp"><Filter>generated</Filter></ClCompile>
+    <ClCompile Include="generated\moc_LiveWorker.cpp"><Filter>generated</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\Processing.h" />
+    <ClInclude Include="..\src\app\OperationCatalog.h"><Filter>app</Filter></ClInclude>
+    <ClInclude Include="..\src\app\FrameUtils.h"><Filter>app</Filter></ClInclude>
+    <ClInclude Include="..\src\processing\Common.h"><Filter>processing</Filter></ClInclude>
+    <ClInclude Include="..\src\processing\Filters.h"><Filter>processing</Filter></ClInclude>
+    <ClInclude Include="..\src\processing\Histograms.h"><Filter>processing</Filter></ClInclude>
+    <ClInclude Include="..\src\processing\Threshold.h"><Filter>processing</Filter></ClInclude>
+    <ClInclude Include="..\src\processing\Morphology.h"><Filter>processing</Filter></ClInclude>
+    <ClInclude Include="..\src\processing\Segmentation.h"><Filter>processing</Filter></ClInclude>
+    <ClInclude Include="..\src\processing\Characterization.h"><Filter>processing</Filter></ClInclude>
+    <ClInclude Include="..\src\processing\Calibration.h"><Filter>processing</Filter></ClInclude>
+    <ClInclude Include="..\src\processing\Pipeline.h"><Filter>processing</Filter></ClInclude>
+    <ClInclude Include="..\src\processing\SelfTest.h"><Filter>processing</Filter></ClInclude>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,23 @@
+# Artefactos de compilación
+build/
+dist/
+
+# Generación de moc (MSBuild)
+msvc/generated/
+
+# Visual Studio / MSBuild
+.vs/
+*.user
+*.VC.db
+*.VC.opendb
+*.log
+*.tlog
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.exe
+
+# Capturas y resultados locales
+captures/
+*.png.bak
