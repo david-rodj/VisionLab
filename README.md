@@ -4,6 +4,34 @@ Aplicación de escritorio para prácticas de visión artificial con **OpenCV 5.0
 
 ![Vista de la aplicación](docs/captura_filtros.png)
 
+## Nombre
+
+- **Nombre del proyecto:** **VisionLab — Laboratorio de Visión Artificial**.
+- **Nombre del repositorio:** `VisionLab` (`origin`: https://github.com/david-rodj/VisionLab.git).
+- **Ejecutables:** `VisionLab.exe` (aplicación de escritorio) y `selftest.exe` (autocomprobación de consola).
+
+## Ramificación
+
+- **Rama activa:** `master`, alineada con `origin/master` en el remoto `origin` (GitHub).
+- **Modelo de trabajo:** una única línea de desarrollo; no hay ramas de trabajo ni etiquetas adicionales. Los cambios se integran directamente en `master`.
+- **Artefactos versionados:** se versionan fuentes, proyectos, documentación y muestras. `build/` y `dist/` están excluidos mediante `.gitignore`; la entrega portable se genera desde `master` con `.\tools\make_dist.ps1`.
+- **Ramificación funcional:** el código se divide en siete módulos —cámara/calibración, filtros, histogramas, umbralización, morfología, segmentación y caracterización—, cada uno con una pestaña propia en la interfaz.
+
+## Descripción de arquitectura
+
+VisionLab es una aplicación por capas con un núcleo de procesamiento independiente de la interfaz:
+
+| Capa | Ubicación | Responsabilidad |
+|---|---|---|
+| Entrada y datos | `src/app/MainWindow.cpp`, `LiveWorker.cpp`, `FrameUtils.*` | Captura de cámara, apertura de imágenes, conversión `cv::Mat` ↔ `QImage`, historial y procesamiento en segundo plano del modo en vivo. |
+| Núcleo de procesamiento | `src/processing/` | Algoritmos de OpenCV puro, sin dependencias de Qt: filtros, histogramas, umbrales, morfología, segmentación, caracterización, calibración y despacho común en `Pipeline.cpp` (`proc::compute`). |
+| Interfaz de usuario | `src/app/` | `QMainWindow`, visores `QGraphicsView` con zoom/pan, panel dinámico de parámetros, catálogo de operaciones y persistencia con `QSettings`. |
+| Arranque y CLI | `src/main.cpp`, `src/Processing.h` | Punto de entrada, opciones `--selftest`, `--calibrate-folder`, `--open` y `--apply`, y cabecera umbrella del núcleo. |
+| Construcción | `CMakeLists.txt`, `CMakePresets.json`, `cmake/DeployOpenCV.cmake`, `msvc/` | Vía principal CMake y vía secundaria MSBuild; despliegue automático de DLL de Qt y OpenCV. |
+| Pruebas y entrega | `tests/selftest.cpp`, `tools/`, `samples/`, `docs/`, `dist/` | 133 comprobaciones automáticas, generación de muestras, capturas y paquete portable. |
+
+**Flujo de datos:** imagen o cámara → `source_` → `proc::Request` → `proc::compute()` → `result_` → visor de salida. En modo en vivo, `LiveWorker` ejecuta la última operación en un `QThread` y descarta frames si está ocupado; las operaciones pesadas conservan el último resultado. Como el núcleo no depende de Qt, `selftest` también se compila como aplicación de consola. El detalle de carpetas está en la sección **Estructura**.
+
 ## Requisitos
 
 | Componente | Versión / ruta usada |
