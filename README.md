@@ -88,6 +88,7 @@ VisionLab.exe --calibrate-folder samples\calibracion 9 6 25
 - **Panel dinámico**: cada operación muestra solo sus parámetros, con valores por defecto coherentes.
 - **Visores**: zoom con rueda, pan con arrastre, doble clic para 1:1/ajustar, coordenadas y valor BGR del píxel en la barra de estado.
 - **Historial**: `Ctrl+Z` deshace hasta 20 estados; `Ctrl+R` restaura la primera imagen abierta.
+- **Ciclo de vida del resultado**: se borra al cambiar de módulo o al abrir otra imagen. Con la cámara encendida y el modo en vivo apagado, el último resultado se mantiene visible mientras la entrada se actualiza. Al detener la cámara se limpia la entrada (no queda el frame congelado) y el resultado se conserva para poder guardarlo.
 - **Ajustes persistentes**: geometría, última carpeta, pestaña, parámetros por operación y modo en vivo (`QSettings`).
 - **Drag & drop** de imágenes sobre la ventana.
 - **Modo en vivo**: la última operación se ejecuta en un worker (`QThread`); si el worker está ocupado se descarta el frame. Las operaciones pesadas se omiten con aviso.

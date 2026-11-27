@@ -191,6 +191,17 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         zoomLbl_->setText(QString("Zoom %1%").arg(z, 0, 'f', 0));
         });
 
+    // Al cambiar de módulo se descarta el resultado de la operación anterior:
+    // cada pestaña parte de un panel de resultado limpio. hasLastOp_ se invalida
+    // para que el modo en vivo no vuelva a pintar la operación del módulo viejo.
+    connect(tabs_, &QTabWidget::currentChanged, this, [this](int) {
+        result_.release();
+        if (outView_) outView_->clearImage();
+        hasLastOp_ = false;
+        heavyLiveWarned_ = false;
+        updateStatus();
+        });
+
     timer_ = new QTimer(this);
     connect(timer_, &QTimer::timeout, this, &MainWindow::grabFrame);
 
@@ -266,6 +277,7 @@ void MainWindow::buildMenus() {
     viewMenu->addSeparator();
     actLive_ = viewMenu->addAction("Aplicar última operación en vivo (cámara)");
     actLive_->setCheckable(true);
+    connect(actLive_, &QAction::toggled, this, [this](bool) { heavyLiveWarned_ = false; });
 
     auto* helpMenu = menuBar()->addMenu("A&yuda");
     actGuide_ = helpMenu->addAction("Guía rápida de pruebas", this, &MainWindow::showGuide);
@@ -500,6 +512,7 @@ void MainWindow::trigger(int tab) {
         const proc::Request request = currentRequest(tab);
         lastRequest_ = request;
         hasLastOp_ = true;
+        heavyLiveWarned_ = false;
         const proc::PipelineResult result = proc::compute(source_, request);
         if (!result.ok) {
             logError("La operación no produjo imagen. " + QString::fromStdString(result.text));
@@ -682,11 +695,22 @@ void MainWindow::toggleCamera() {
 }
 
 void MainWindow::stopCamera() {
+    const bool wasLive = (timer_ && timer_->isActive()) || cap_.isOpened();
     if (timer_) timer_->stop();
     calibMode_ = false;
     if (calBtn_) calBtn_->setText("Iniciar calibración automática en vivo");
     if (cap_.isOpened()) cap_.release();
     if (actCam_) actCam_->setText("Iniciar cámara");
+    if (wasLive) {
+        // No dejar el último frame congelado en la entrada. El resultado se
+        // conserva (opción A) para poder guardarlo tras detener la cámara.
+        source_.release();
+        if (inView_) inView_->clearImage();
+        fps_ = 0.0;
+        framesThisSecond_ = 0;
+        if (fpsLbl_) fpsLbl_->setText("FPS: —  ");
+    }
+    updateStatus();
 }
 
 void MainWindow::grabFrame() {
@@ -715,31 +739,33 @@ void MainWindow::grabFrame() {
 
     if (actLive_ && actLive_->isChecked() && hasLastOp_) {
         if (!catalog::liveSafe(lastRequest_.tab, lastRequest_.op)) {
-            statusBar()->showMessage("Operación pesada para modo en vivo: se muestra solo la entrada.", 1500);
-            result_.release();
-            outView_->clearImage();
-            return;
+            // Operación pesada: no se procesa en vivo, pero se conserva el último
+            // resultado visible en lugar de borrarlo en cada frame.
+            if (!heavyLiveWarned_) {
+                heavyLiveWarned_ = true;
+                logWarn("Operación pesada para modo en vivo: se conserva el último resultado.");
+                statusBar()->showMessage("Operación pesada para modo en vivo: se conserva el último resultado.", 3000);
+            }
         }
-        if (liveBusy_) return;  // descarta el frame si el worker sigue ocupado
-        liveBusy_ = true;
-        QVector<double> params;
-        params.reserve((int)lastRequest_.params.size());
-        for (double v : lastRequest_.params) params.push_back(v);
-        QVector<double> extra;
-        extra.reserve((int)lastRequest_.extra.size());
-        for (double v : lastRequest_.extra) extra.push_back(v);
-        const QImage image = matToQImage(frame);
-        QMetaObject::invokeMethod(worker_, "process", Qt::QueuedConnection,
-            Q_ARG(QImage, image),
-            Q_ARG(int, lastRequest_.tab),
-            Q_ARG(int, lastRequest_.op),
-            Q_ARG(QVector<double>, params),
-            Q_ARG(QVector<double>, extra));
+        else if (!liveBusy_) {  // descarta el frame si el worker sigue ocupado
+            liveBusy_ = true;
+            QVector<double> params;
+            params.reserve((int)lastRequest_.params.size());
+            for (double v : lastRequest_.params) params.push_back(v);
+            QVector<double> extra;
+            extra.reserve((int)lastRequest_.extra.size());
+            for (double v : lastRequest_.extra) extra.push_back(v);
+            const QImage image = matToQImage(frame);
+            QMetaObject::invokeMethod(worker_, "process", Qt::QueuedConnection,
+                Q_ARG(QImage, image),
+                Q_ARG(int, lastRequest_.tab),
+                Q_ARG(int, lastRequest_.op),
+                Q_ARG(QVector<double>, params),
+                Q_ARG(QVector<double>, extra));
+        }
     }
-    else if (!result_.empty()) {
-        result_.release();
-        outView_->clearImage();
-    }
+    // Con el modo en vivo apagado, el resultado calculado se mantiene visible
+    // mientras la cámara actualiza la entrada (antes se borraba en cada frame).
     updateStatus();
 }
 

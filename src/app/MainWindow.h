@@ -124,6 +124,7 @@ private:
     cv::VideoCapture cap_;
     QTimer* timer_ = nullptr;
     bool liveBusy_ = false;
+    bool heavyLiveWarned_ = false;
     proc::Request lastRequest_;
     bool hasLastOp_ = false;
     int cameraIndex_ = 0;
